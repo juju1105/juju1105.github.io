@@ -8,6 +8,7 @@ const header = document.querySelector('.site-header');
 const backToTop = document.querySelector('.back-to-top');
 let repositories = [];
 let activeLanguage = '전체';
+const excludedRepositoryNames = new Set(['halfwayweb', 'halfwayproject']);
 
 const savedTheme = localStorage.getItem('portfolio-theme');
 const initialTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -69,8 +70,8 @@ async function loadProjects() {
     if (!response.ok) throw new Error(`GitHub API error: ${response.status}`);
     repositories = (await response.json()).filter(({ fork, archived, name }) => {
       const normalizedName = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-      const isHalfwayProject = normalizedName.includes('halfway');
-      return !fork && !archived && name !== `${GITHUB_USERNAME}.github.io` && !isHalfwayProject;
+      const isExcludedRepository = excludedRepositoryNames.has(normalizedName);
+      return !fork && !archived && name !== `${GITHUB_USERNAME}.github.io` && !isExcludedRepository;
     });
     if (repositories.length === 0) {
       projectList.innerHTML = '<p class="state-message">표시할 프로젝트가 없습니다.</p>';
