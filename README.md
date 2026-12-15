@@ -31,6 +31,7 @@ outputs/
 - Intersection Observer 애니메이션 임계값: 0.2
 - GitHub API `fetch`/`async`/`await` 로딩·성공·오류·빈 상태 및 재시도
 - 프로젝트 언어 필터, 이름/이메일/메시지 입력 검사
+- 외부 폰트 요청 제거, CSP 메타 정책, API 데이터의 안전한 DOM 렌더링과 HTTPS 링크 검사
 
 ## 배포 (GitHub Pages)
 
