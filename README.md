@@ -36,6 +36,10 @@ outputs/
 
 이 폴더를 GitHub 저장소 루트에 올리면 `.github/workflows/pages.yml`이 Pages 배포를 수행합니다. 저장소의 **Settings → Pages → Build and deployment**에서 Source를 **GitHub Actions**로 지정해야 합니다. 사이트가 게시되면 URL은 보통 `https://<사용자명>.github.io/<저장소명>/` 형식입니다.
 
+배포 URL: <https://juju1105.github.io/>
+
 ## 스크린샷
 
-배포 후 사이트를 캡처해 `screenshots/portfolio.png`에 추가하면 README에 스크린샷을 표시할 수 있습니다.
+배포 사이트의 실제 스크린샷은 아래 경로에 추가할 수 있습니다.
+
+`screenshots/portfolio.png`
