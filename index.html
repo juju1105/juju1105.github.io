@@ -4,12 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="웹 개발자 포트폴리오">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
   <title>Portfolio — 웹 개발자</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js?v=20261215-halfway-filter" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=20261215-secure">
+  <script src="js/main.js?v=20261215-secure" defer></script>
 </head>
 <body>
   <header class="site-header" id="top">
@@ -44,31 +43,31 @@
     <section class="section skills-section" id="skills" aria-labelledby="skills-title">
       <div class="container"><div class="section-heading reveal"><p class="eyebrow">WHAT I WORK WITH</p><h2 id="skills-title">기술과 도구</h2><p>기본에 충실하게, 필요한 도구를 꾸준히 익힙니다.</p></div>
         <div class="skills-grid">
-          <article class="skill-card reveal"><span class="skill-icon html-icon">5</span><h3>HTML5</h3><p>시맨틱 마크업과 접근성을 고려한 문서 구조</p><div class="skill-bar"><span style="--level:88%"></span></div></article>
-          <article class="skill-card reveal"><span class="skill-icon css-icon">✳</span><h3>CSS3</h3><p>반응형 레이아웃과 디테일한 인터랙션</p><div class="skill-bar"><span style="--level:82%"></span></div></article>
-          <article class="skill-card reveal"><span class="skill-icon js-icon">JS</span><h3>JavaScript</h3><p>DOM 조작, 이벤트 처리와 비동기 데이터</p><div class="skill-bar"><span style="--level:72%"></span></div></article>
-          <article class="skill-card reveal"><span class="skill-icon git-icon">⌘</span><h3>Git & GitHub</h3><p>버전 관리와 협업을 위한 기본 워크플로</p><div class="skill-bar"><span style="--level:68%"></span></div></article>
+          <article class="skill-card reveal"><span class="skill-icon html-icon">5</span><h3>HTML5</h3><p>시맨틱 마크업과 접근성을 고려한 문서 구조</p><div class="skill-bar"><span class="level-html"></span></div></article>
+          <article class="skill-card reveal"><span class="skill-icon css-icon">✳</span><h3>CSS3</h3><p>반응형 레이아웃과 디테일한 인터랙션</p><div class="skill-bar"><span class="level-css"></span></div></article>
+          <article class="skill-card reveal"><span class="skill-icon js-icon">JS</span><h3>JavaScript</h3><p>DOM 조작, 이벤트 처리와 비동기 데이터</p><div class="skill-bar"><span class="level-js"></span></div></article>
+          <article class="skill-card reveal"><span class="skill-icon git-icon">⌘</span><h3>Git & GitHub</h3><p>버전 관리와 협업을 위한 기본 워크플로</p><div class="skill-bar"><span class="level-git"></span></div></article>
         </div>
       </div>
     </section>
     <section class="section projects-section" id="projects" aria-labelledby="projects-title">
-      <div class="container"><div class="section-heading project-heading reveal"><div><p class="eyebrow">SELECTED WORK</p><h2 id="projects-title">프로젝트</h2><p>GitHub 저장소에서 최근 프로젝트를 불러옵니다.</p></div><a class="text-link github-link" href="https://github.com/juju1105" target="_blank" rel="noreferrer">GitHub 프로필 <span>↗</span></a></div>
+      <div class="container"><div class="section-heading project-heading reveal"><div><p class="eyebrow">SELECTED WORK</p><h2 id="projects-title">프로젝트</h2><p>GitHub 저장소에서 최근 프로젝트를 불러옵니다.</p></div><a class="text-link github-link" href="https://github.com/juju1105" target="_blank" rel="noopener noreferrer">GitHub 프로필 <span>↗</span></a></div>
         <div class="filter-row" id="filter-row" aria-label="언어별 프로젝트 필터"></div>
         <div class="project-grid" id="project-list" aria-live="polite"><p class="state-message">프로젝트를 불러오는 중...</p></div>
       </div>
     </section>
     <section class="section contact-section" id="contact" aria-labelledby="contact-title">
       <div class="container contact-grid"><div class="contact-copy reveal"><p class="eyebrow">LET'S CONNECT</p><h2 id="contact-title">좋은 아이디어가<br><span class="accent">있으신가요?</span></h2><p>새로운 프로젝트, 협업, 혹은 가벼운 인사도 환영합니다. 아래 폼으로 메시지를 남겨주세요.</p><a class="contact-email" href="mailto:ojuhyeon121@gmail.com">ojuhyeon121@gmail.com <span>↗</span></a></div>
-        <form class="contact-form reveal" id="contact-form" novalidate>
-          <div class="form-field"><label for="name">이름</label><input id="name" name="name" type="text" placeholder="홍길동" required aria-describedby="name-error"><small class="field-error" id="name-error"></small></div>
-          <div class="form-field"><label for="email">이메일</label><input id="email" name="email" type="email" placeholder="you@example.com" required aria-describedby="email-error"><small class="field-error" id="email-error"></small></div>
-          <div class="form-field"><label for="message">메시지</label><textarea id="message" name="message" rows="4" placeholder="전하고 싶은 내용을 적어주세요." required aria-describedby="message-error"></textarea><small class="field-error" id="message-error"></small></div>
+        <form class="contact-form reveal" id="contact-form" method="post" novalidate>
+          <div class="form-field"><label for="name">이름</label><input id="name" name="name" type="text" maxlength="100" placeholder="홍길동" required aria-describedby="name-error"><small class="field-error" id="name-error"></small></div>
+          <div class="form-field"><label for="email">이메일</label><input id="email" name="email" type="email" maxlength="254" placeholder="you@example.com" required aria-describedby="email-error"><small class="field-error" id="email-error"></small></div>
+          <div class="form-field"><label for="message">메시지</label><textarea id="message" name="message" rows="4" maxlength="3000" placeholder="전하고 싶은 내용을 적어주세요." required aria-describedby="message-error"></textarea><small class="field-error" id="message-error"></small></div>
           <button class="button primary submit-button" type="submit">메시지 보내기 <span>↗</span></button><p class="form-success" id="form-success" role="status"></p>
         </form>
       </div>
     </section>
   </main>
-  <footer class="site-footer"><div class="container footer-inner"><a class="logo" href="#top">PORTFOLIO<span>.</span></a><p>작은 디테일이 좋은 경험을 만듭니다.</p><div class="social-links"><a href="https://github.com/juju1105" aria-label="GitHub" target="_blank" rel="noreferrer">GitHub ↗</a><a href="mailto:ojuhyeon121@gmail.com">Email ↗</a></div><small>© <span id="year"></span> Portfolio. Made with care.</small></div></footer>
+  <footer class="site-footer"><div class="container footer-inner"><a class="logo" href="#top">PORTFOLIO<span>.</span></a><p>작은 디테일이 좋은 경험을 만듭니다.</p><div class="social-links"><a href="https://github.com/juju1105" aria-label="GitHub" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="mailto:ojuhyeon121@gmail.com">Email ↗</a></div><small>© <span id="year"></span> Portfolio. Made with care.</small></div></footer>
   <button class="back-to-top" aria-label="맨 위로 이동" title="맨 위로">↑</button>
 </body>
 </html>
