@@ -10,7 +10,12 @@ let repositories = [];
 let activeLanguage = '전체';
 const excludedRepositoryNames = new Set(['halfwayweb', 'halfwayproject']);
 
-const savedTheme = localStorage.getItem('portfolio-theme');
+let savedTheme = null;
+try {
+  savedTheme = localStorage.getItem('portfolio-theme');
+} catch {
+  // Storage may be disabled by the browser's privacy settings.
+}
 const initialTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = initialTheme;
 updateThemeButton(initialTheme);
@@ -18,7 +23,11 @@ updateThemeButton(initialTheme);
 themeToggle.addEventListener('click', () => {
   const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = nextTheme;
-  localStorage.setItem('portfolio-theme', nextTheme);
+  try {
+    localStorage.setItem('portfolio-theme', nextTheme);
+  } catch {
+    // Theme switching still works for this page view when storage is unavailable.
+  }
   updateThemeButton(nextTheme);
 });
 
@@ -62,58 +71,142 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: 0.2 });
 document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
 
+function showProjectMessage(message, retry = false) {
+  projectList.replaceChildren();
+  const state = document.createElement('div');
+  state.className = 'state-message';
+  const text = document.createElement('p');
+  text.textContent = message;
+  state.append(text);
+  if (retry) {
+    const button = document.createElement('button');
+    button.className = 'retry-button';
+    button.type = 'button';
+    button.textContent = '다시 시도';
+    button.addEventListener('click', loadProjects);
+    state.append(button);
+  }
+  projectList.append(state);
+}
+
 async function loadProjects() {
-  projectList.innerHTML = '<p class="state-message">프로젝트를 불러오는 중...</p>';
-  filterRow.innerHTML = '';
+  showProjectMessage('프로젝트를 불러오는 중...');
+  filterRow.replaceChildren();
   try {
-    const response = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`);
+    const response = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`, {
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer'
+    });
     if (!response.ok) throw new Error(`GitHub API error: ${response.status}`);
-    repositories = (await response.json()).filter(({ fork, archived, name }) => {
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error('Unexpected GitHub API response');
+    repositories = data.filter((repository) => {
+      if (!repository || typeof repository !== 'object' || typeof repository.name !== 'string') return false;
+      const { fork, archived, name } = repository;
       const normalizedName = name.toLowerCase().replace(/[^a-z0-9]/g, '');
       const isExcludedRepository = excludedRepositoryNames.has(normalizedName);
       return !fork && !archived && name !== `${GITHUB_USERNAME}.github.io` && !isExcludedRepository;
     });
     if (repositories.length === 0) {
-      projectList.innerHTML = '<p class="state-message">표시할 프로젝트가 없습니다.</p>';
+      showProjectMessage('표시할 프로젝트가 없습니다.');
       return;
     }
     renderFilters();
     renderProjects();
   } catch (error) {
     console.error(error);
-    projectList.innerHTML = '<div class="state-message">프로젝트를 불러올 수 없습니다.<br><button class="retry-button" type="button">다시 시도</button></div>';
-    projectList.querySelector('.retry-button').addEventListener('click', loadProjects);
+    showProjectMessage('프로젝트를 불러올 수 없습니다.', true);
   }
 }
 
 function renderFilters() {
-  const languages = ['전체', ...new Set(repositories.map(({ language }) => language).filter(Boolean))];
-  filterRow.innerHTML = languages.map((language) => `<button class="filter-button${language === activeLanguage ? ' active' : ''}" type="button" data-language="${language}">${language}</button>`).join('');
-  filterRow.querySelectorAll('.filter-button').forEach((button) => {
+  const languages = ['전체', ...new Set(repositories.map(({ language }) => language).filter((language) => typeof language === 'string' && language.trim()))];
+  const buttons = document.createDocumentFragment();
+  languages.forEach((language) => {
+    const button = document.createElement('button');
+    button.className = `filter-button${language === activeLanguage ? ' active' : ''}`;
+    button.type = 'button';
+    button.dataset.language = language;
+    button.textContent = language;
     button.addEventListener('click', () => {
       activeLanguage = button.dataset.language;
       renderFilters();
       renderProjects();
     });
+    buttons.append(button);
   });
+  filterRow.replaceChildren(buttons);
+}
+
+function safeHttpsUrl(value) {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
 }
 
 function renderProjects() {
   const visibleRepos = activeLanguage === '전체' ? repositories : repositories.filter(({ language }) => language === activeLanguage);
   if (visibleRepos.length === 0) {
-    projectList.innerHTML = '<p class="state-message">이 언어로 작성된 프로젝트가 없습니다.</p>';
+    showProjectMessage('이 언어로 작성된 프로젝트가 없습니다.');
     return;
   }
-  projectList.innerHTML = visibleRepos.map(({ name, description, html_url, homepage, language, stargazers_count }) => `
-    <article class="project-card">
-      <div class="project-top"><span class="folder-icon" aria-hidden="true">▱</span><div class="project-links"><a href="${html_url}" target="_blank" rel="noreferrer" aria-label="${name} GitHub 저장소">GitHub ↗</a>${homepage ? `<a href="${homepage}" target="_blank" rel="noreferrer" aria-label="${name} 라이브 사이트">Live ↗</a>` : ''}</div></div>
-      <h3>${escapeHTML(name)}</h3><p>${escapeHTML(description || '프로젝트 설명이 아직 등록되지 않았습니다.')}</p>
-      <div class="project-tags">${language ? `<span>${escapeHTML(language)}</span>` : ''}<span>★ ${stargazers_count}</span></div>
-    </article>`).join('');
-}
-
-function escapeHTML(value) {
-  return value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+  const cards = document.createDocumentFragment();
+  visibleRepos.forEach(({ name, description, homepage, language, stargazers_count }) => {
+    const validRepositoryName = /^[A-Za-z0-9._-]{1,100}$/.test(name);
+    const card = document.createElement('article');
+    card.className = 'project-card';
+    const top = document.createElement('div');
+    top.className = 'project-top';
+    const folder = document.createElement('span');
+    folder.className = 'folder-icon';
+    folder.setAttribute('aria-hidden', 'true');
+    folder.textContent = '▱';
+    const links = document.createElement('div');
+    links.className = 'project-links';
+    if (validRepositoryName) {
+      const repositoryLink = document.createElement('a');
+      repositoryLink.href = `https://github.com/${GITHUB_USERNAME}/${encodeURIComponent(name)}`;
+      repositoryLink.target = '_blank';
+      repositoryLink.rel = 'noopener noreferrer';
+      repositoryLink.setAttribute('aria-label', `${name} GitHub 저장소`);
+      repositoryLink.textContent = 'GitHub ↗';
+      links.append(repositoryLink);
+    }
+    const liveUrl = safeHttpsUrl(homepage);
+    if (liveUrl) {
+      const liveLink = document.createElement('a');
+      liveLink.href = liveUrl;
+      liveLink.target = '_blank';
+      liveLink.rel = 'noopener noreferrer';
+      liveLink.setAttribute('aria-label', `${name} 라이브 사이트`);
+      liveLink.textContent = 'Live ↗';
+      links.append(liveLink);
+    }
+    top.append(folder, links);
+    const title = document.createElement('h3');
+    title.textContent = typeof name === 'string' ? name : 'Untitled repository';
+    const summary = document.createElement('p');
+    summary.textContent = typeof description === 'string' && description.trim() ? description : '프로젝트 설명이 아직 등록되지 않았습니다.';
+    const tags = document.createElement('div');
+    tags.className = 'project-tags';
+    if (typeof language === 'string' && language.trim()) {
+      const languageTag = document.createElement('span');
+      languageTag.textContent = language;
+      tags.append(languageTag);
+    }
+    const starsTag = document.createElement('span');
+    const stars = Number(stargazers_count);
+    starsTag.textContent = `★ ${Number.isFinite(stars) && stars >= 0 ? stars : 0}`;
+    tags.append(starsTag);
+    card.append(top, title, summary, tags);
+    cards.append(card);
+  });
+  projectList.replaceChildren(cards);
 }
 
 loadProjects();
