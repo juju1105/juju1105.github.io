@@ -67,7 +67,7 @@ async function loadProjects() {
   try {
     const response = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`);
     if (!response.ok) throw new Error(`GitHub API error: ${response.status}`);
-    repositories = (await response.json()).filter(({ fork, archived }) => !fork && !archived);
+    repositories = (await response.json()).filter(({ fork, archived, name }) => !fork && !archived && name !== `${GITHUB_USERNAME}.github.io`);
     if (repositories.length === 0) {
       projectList.innerHTML = '<p class="state-message">표시할 프로젝트가 없습니다.</p>';
       return;
