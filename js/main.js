@@ -8,7 +8,7 @@ const header = document.querySelector('.site-header');
 const backToTop = document.querySelector('.back-to-top');
 let repositories = [];
 let activeLanguage = '전체';
-const excludedRepositoryNames = new Set(['halfwayweb', 'halfwayproject']);
+const excludedRepositoryNames = new Set(['halfwayweb', 'halfwayproject', 'aimiddleex']);
 
 let savedTheme = null;
 try {
