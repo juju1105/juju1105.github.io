@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com https://formsubmit.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co; upgrade-insecure-requests">
   <title>Portfolio — 웹 개발자</title>
   <link rel="stylesheet" href="css/style.css?v=20261215-secure">
-  <script src="js/main.js?v=20261216-hidden-projects" defer></script>
+  <script src="js/main.js?v=20261216-contact-fix" defer></script>
 </head>
 <body>
   <header class="site-header" id="top">
@@ -59,6 +59,7 @@
     <section class="section contact-section" id="contact" aria-labelledby="contact-title">
       <div class="container contact-grid"><div class="contact-copy reveal"><p class="eyebrow">LET'S CONNECT</p><h2 id="contact-title">좋은 아이디어가<br><span class="accent">있으신가요?</span></h2><p>새로운 프로젝트, 협업, 혹은 가벼운 인사도 환영합니다. 아래 폼으로 메시지를 남겨주세요.</p><a class="contact-email" href="mailto:ojuhyeon121@gmail.com">ojuhyeon121@gmail.com <span>↗</span></a></div>
         <form class="contact-form reveal" id="contact-form" method="post" action="https://formsubmit.co/ajax/ojuhyeon121@gmail.com" novalidate>
+          <input type="hidden" name="_url" value="https://juju1105.github.io/">
           <input type="hidden" name="_subject" value="포트폴리오 새 문의">
           <input type="hidden" name="_template" value="table">
           <div class="form-field"><label for="name">이름</label><input id="name" name="name" type="text" maxlength="100" placeholder="홍길동" required aria-describedby="name-error"><small class="field-error" id="name-error"></small></div>
