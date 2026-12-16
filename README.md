@@ -72,7 +72,7 @@
 
 *잘못된 입력을 제출했을 때 각 입력란 아래에 오류 메시지를 표시하는 화면입니다.*
 
-폼은 출처 확인에 필요한 `_url` 필드에 배포 주소를 전달합니다. 로컬 `file://` 주소에서 열어도 출처를 확인할 수 있도록 한 처리입니다. 가능하면 Live Server나 배포 주소에서 확인해주세요. FormSubmit을 처음 연결한 경우 서비스가 보내는 확인 이메일에서 활성화 링크를 눌러야 이메일 수신이 시작됩니다. [FormSubmit 문서](https://formsubmit.co/documentation)를 참고하세요.
+폼은 페이지 출처를 FormSubmit에 전달하고 `_url` 필드에도 배포 주소를 함께 보냅니다. `file://`로 파일을 직접 열면 브라우저가 정상 웹 출처를 제공하지 않으므로 폼을 보낼 수 없습니다. VS Code Live Server나 배포 주소에서 실행해주세요. FormSubmit을 처음 연결한 경우 서비스가 보내는 확인 이메일에서 활성화 링크를 눌러야 이메일 수신이 시작됩니다. [FormSubmit 문서](https://formsubmit.co/documentation)를 참고하세요.
 
 ## 6. 보너스 과제
 
