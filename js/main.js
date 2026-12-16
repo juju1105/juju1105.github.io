@@ -6,8 +6,14 @@ const menuToggle = document.querySelector('.menu-toggle');
 const navLinks = document.querySelector('.nav-links');
 const header = document.querySelector('.site-header');
 const backToTop = document.querySelector('.back-to-top');
-let repositories = [];
-let activeLanguage = '전체';
+const STATE = {
+  theme: 'light',
+  menuOpen: false,
+  repositories: [],
+  activeLanguage: '전체',
+  projectsStatus: 'idle',
+  formStatus: 'idle'
+};
 const excludedRepositoryNames = new Set(['halfwayweb', 'halfwayproject', 'aimiddleex']);
 
 let savedTheme = null;
@@ -16,39 +22,42 @@ try {
 } catch {
   // Storage may be disabled by the browser's privacy settings.
 }
-const initialTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-document.documentElement.dataset.theme = initialTheme;
-updateThemeButton(initialTheme);
+STATE.theme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+renderTheme();
 
 themeToggle.addEventListener('click', () => {
-  const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = nextTheme;
+  STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+  renderTheme();
   try {
-    localStorage.setItem('portfolio-theme', nextTheme);
+    localStorage.setItem('portfolio-theme', STATE.theme);
   } catch {
     // Theme switching still works for this page view when storage is unavailable.
   }
-  updateThemeButton(nextTheme);
 });
 
-function updateThemeButton(theme) {
-  const isDark = theme === 'dark';
+function renderTheme() {
+  document.documentElement.dataset.theme = STATE.theme;
+  const isDark = STATE.theme === 'dark';
   themeToggle.querySelector('.theme-icon').textContent = isDark ? '☀' : '☾';
   themeToggle.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
 }
 
 menuToggle.addEventListener('click', () => {
-  const isOpen = menuToggle.classList.toggle('active');
-  navLinks.classList.toggle('active');
-  menuToggle.setAttribute('aria-expanded', String(isOpen));
-  menuToggle.setAttribute('aria-label', isOpen ? '메뉴 닫기' : '메뉴 열기');
+  STATE.menuOpen = !STATE.menuOpen;
+  renderMenu();
 });
+
+function renderMenu() {
+  menuToggle.classList.toggle('active', STATE.menuOpen);
+  navLinks.classList.toggle('active', STATE.menuOpen);
+  menuToggle.setAttribute('aria-expanded', String(STATE.menuOpen));
+  menuToggle.setAttribute('aria-label', STATE.menuOpen ? '메뉴 닫기' : '메뉴 열기');
+}
 
 document.querySelectorAll('.nav-links a').forEach((link) => {
   link.addEventListener('click', () => {
-    menuToggle.classList.remove('active');
-    navLinks.classList.remove('active');
-    menuToggle.setAttribute('aria-expanded', 'false');
+    STATE.menuOpen = false;
+    renderMenu();
   });
 });
 
@@ -120,7 +129,8 @@ function showProjectMessage(message, retry = false) {
 }
 
 async function loadProjects() {
-  showProjectMessage('프로젝트를 불러오는 중...');
+  STATE.projectsStatus = 'loading';
+  renderProjectStatus();
   filterRow.replaceChildren();
   try {
     const response = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`, {
@@ -130,36 +140,51 @@ async function loadProjects() {
     if (!response.ok) throw new Error(`GitHub API error: ${response.status}`);
     const data = await response.json();
     if (!Array.isArray(data)) throw new Error('Unexpected GitHub API response');
-    repositories = data.filter((repository) => {
+    STATE.repositories = data.filter((repository) => {
       if (!repository || typeof repository !== 'object' || typeof repository.name !== 'string') return false;
       const { fork, archived, name } = repository;
       const normalizedName = name.toLowerCase().replace(/[^a-z0-9]/g, '');
       const isExcludedRepository = excludedRepositoryNames.has(normalizedName);
       return !fork && !archived && name !== `${GITHUB_USERNAME}.github.io` && !isExcludedRepository;
     });
-    if (repositories.length === 0) {
-      showProjectMessage('표시할 프로젝트가 없습니다.');
+    if (STATE.repositories.length === 0) {
+      STATE.projectsStatus = 'empty';
+      renderProjectStatus();
       return;
     }
+    STATE.projectsStatus = 'success';
     renderFilters();
     renderProjects();
   } catch (error) {
     console.error(error);
-    showProjectMessage('프로젝트를 불러올 수 없습니다.', true);
+    STATE.projectsStatus = 'error';
+    renderProjectStatus();
   }
 }
 
+function renderProjectStatus() {
+  const messages = {
+    idle: '',
+    loading: '프로젝트를 불러오는 중...',
+    empty: '표시할 프로젝트가 없습니다.',
+    error: '프로젝트를 불러올 수 없습니다.'
+  };
+  const isError = STATE.projectsStatus === 'error';
+  if (STATE.projectsStatus !== 'success') filterRow.replaceChildren();
+  showProjectMessage(messages[STATE.projectsStatus] || '', isError);
+}
+
 function renderFilters() {
-  const languages = ['전체', ...new Set(repositories.map(({ language }) => language).filter((language) => typeof language === 'string' && language.trim()))];
+  const languages = ['전체', ...new Set(STATE.repositories.map(({ language }) => language).filter((language) => typeof language === 'string' && language.trim()))];
   const buttons = document.createDocumentFragment();
   languages.forEach((language) => {
     const button = document.createElement('button');
-    button.className = `filter-button${language === activeLanguage ? ' active' : ''}`;
+    button.className = `filter-button${language === STATE.activeLanguage ? ' active' : ''}`;
     button.type = 'button';
     button.dataset.language = language;
     button.textContent = language;
     button.addEventListener('click', () => {
-      activeLanguage = button.dataset.language;
+      STATE.activeLanguage = button.dataset.language;
       renderFilters();
       renderProjects();
     });
@@ -180,9 +205,15 @@ function safeHttpsUrl(value) {
 }
 
 function renderProjects() {
-  const visibleRepos = activeLanguage === '전체' ? repositories : repositories.filter(({ language }) => language === activeLanguage);
+  const visibleRepos = STATE.activeLanguage === '전체'
+    ? STATE.repositories
+    : STATE.repositories.filter(({ language }) => language === STATE.activeLanguage);
   if (visibleRepos.length === 0) {
-    showProjectMessage('이 언어로 작성된 프로젝트가 없습니다.');
+    projectList.replaceChildren();
+    const emptyMessage = document.createElement('p');
+    emptyMessage.className = 'state-message';
+    emptyMessage.textContent = '이 언어로 작성된 프로젝트가 없습니다.';
+    projectList.append(emptyMessage);
     return;
   }
   const cards = document.createDocumentFragment();
@@ -255,23 +286,32 @@ function validateField(field) {
   field.setAttribute('aria-invalid', String(Boolean(message)));
   return !message;
 }
-fields.forEach((field) => field.addEventListener('input', () => validateField(field)));
+fields.forEach((field) => field.addEventListener('input', () => {
+  STATE.formStatus = 'editing';
+  validateField(field);
+}));
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const formStatus = document.querySelector('#form-success');
   const submitButton = form.querySelector('[type="submit"]');
+  STATE.formStatus = 'idle';
   formStatus.textContent = '';
   formStatus.classList.remove('error');
   if (window.location.protocol === 'file:') {
+    STATE.formStatus = 'error';
     formStatus.textContent = '이메일 전송은 파일을 직접 여는 방식(file://)에서 지원되지 않습니다. VS Code Live Server 또는 배포 사이트에서 열어주세요.';
     formStatus.classList.add('error');
     return;
   }
   const isValid = fields.map(validateField).every(Boolean);
-  if (!isValid) return;
+  if (!isValid) {
+    STATE.formStatus = 'invalid';
+    return;
+  }
   const [name, email, message] = fields.map((field) => field.value.trim());
   submitButton.disabled = true;
   form.setAttribute('aria-busy', 'true');
+  STATE.formStatus = 'sending';
   formStatus.textContent = '메시지를 보내는 중입니다...';
 
   try {
@@ -298,6 +338,7 @@ form.addEventListener('submit', async (event) => {
       throw new Error(result.message || `메일 서비스 오류 (${response.status})`);
     }
 
+    STATE.formStatus = 'success';
     formStatus.textContent = '메시지를 보냈습니다. 연락 주셔서 감사합니다!';
     form.reset();
     fields.forEach((field) => {
@@ -309,9 +350,11 @@ form.addEventListener('submit', async (event) => {
     const detail = error instanceof TypeError
       ? '연결이 되지 않았습니다. 인터넷 연결과 배포 주소 또는 Live Server 사용 여부를 확인해주세요.'
       : error.message;
+    STATE.formStatus = 'error';
     formStatus.textContent = `메시지를 보내지 못했습니다. ${detail} 필요하면 이메일 주소로 직접 연락해주세요.`;
     formStatus.classList.add('error');
   } finally {
+    if (STATE.formStatus === 'sending') STATE.formStatus = 'idle';
     submitButton.disabled = false;
     form.removeAttribute('aria-busy');
   }
