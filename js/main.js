@@ -283,9 +283,14 @@ form.addEventListener('submit', async (event) => {
       body: JSON.stringify(payload),
       referrerPolicy: 'no-referrer'
     });
-    const result = await response.json();
+    let result;
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error('메일 서비스에서 읽을 수 없는 응답을 받았습니다. 배포 주소 또는 Live Server로 페이지를 열어 다시 시도해주세요.');
+    }
     if (!response.ok || result.success === false || result.success === 'false') {
-      throw new Error(result.message || `Form service error: ${response.status}`);
+      throw new Error(result.message || `메일 서비스 오류 (${response.status})`);
     }
 
     formStatus.textContent = '메시지를 보냈습니다. 연락 주셔서 감사합니다!';
@@ -296,7 +301,10 @@ form.addEventListener('submit', async (event) => {
     });
   } catch (error) {
     console.error(error);
-    formStatus.textContent = '메시지를 보내지 못했습니다. 잠시 후 다시 시도하거나 이메일 주소로 직접 연락해주세요.';
+    const detail = error instanceof TypeError
+      ? '연결이 되지 않았습니다. 인터넷 연결과 배포 주소 또는 Live Server 사용 여부를 확인해주세요.'
+      : error.message;
+    formStatus.textContent = `메시지를 보내지 못했습니다. ${detail} 필요하면 이메일 주소로 직접 연락해주세요.`;
     formStatus.classList.add('error');
   } finally {
     submitButton.disabled = false;
