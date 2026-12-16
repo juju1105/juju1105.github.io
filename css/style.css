@@ -14,3 +14,6 @@
 .status-dot{background:#4a9ed7;box-shadow:0 0 0 4px #4a9ed722}
 [data-theme="dark"] .art-card{background:linear-gradient(145deg,#233648,#607b91 52%,#354b5d)}
 [data-theme="dark"] .art-caption{color:#e2edf5}
+.typing-text{white-space:nowrap}.typing-cursor{display:inline-block;margin-left:.08em;color:var(--accent);animation:cursor-blink .8s steps(2,start) infinite}@keyframes cursor-blink{to{visibility:hidden}}
+.submit-button:disabled{opacity:.65;cursor:wait;transform:none;box-shadow:none}.form-success.error{color:#d44c63}
+@media(prefers-reduced-motion:reduce){.typing-cursor{animation:none}}
