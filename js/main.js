@@ -6,6 +6,7 @@ const menuToggle = document.querySelector('.menu-toggle');
 const navLinks = document.querySelector('.nav-links');
 const header = document.querySelector('.site-header');
 const backToTop = document.querySelector('.back-to-top');
+// Keep mutable UI values together so handlers can update state before rendering.
 const STATE = {
   theme: 'light',
   menuOpen: false,
