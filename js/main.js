@@ -262,6 +262,11 @@ form.addEventListener('submit', async (event) => {
   const submitButton = form.querySelector('[type="submit"]');
   formStatus.textContent = '';
   formStatus.classList.remove('error');
+  if (window.location.protocol === 'file:') {
+    formStatus.textContent = '이메일 전송은 파일을 직접 여는 방식(file://)에서 지원되지 않습니다. VS Code Live Server 또는 배포 사이트에서 열어주세요.';
+    formStatus.classList.add('error');
+    return;
+  }
   const isValid = fields.map(validateField).every(Boolean);
   if (!isValid) return;
   const [name, email, message] = fields.map((field) => field.value.trim());
@@ -281,7 +286,7 @@ form.addEventListener('submit', async (event) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),
-      referrerPolicy: 'no-referrer'
+      referrerPolicy: 'strict-origin-when-cross-origin'
     });
     let result;
     try {
