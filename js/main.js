@@ -71,6 +71,36 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: 0.2 });
 document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
 
+const typingText = document.querySelector('#typing-text');
+const typingPhrases = ['웹 개발자', '사용자 경험 설계자', '꾸준히 성장하는 개발자'];
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (typingText && !reduceMotion) {
+  let phraseIndex = 0;
+  let characterIndex = typingPhrases[0].length;
+  let deleting = true;
+
+  const typeNextCharacter = () => {
+    const phrase = typingPhrases[phraseIndex];
+    typingText.textContent = phrase.slice(0, characterIndex);
+    let delay = deleting ? 65 : 105;
+
+    if (deleting && characterIndex === 0) {
+      deleting = false;
+      phraseIndex = (phraseIndex + 1) % typingPhrases.length;
+      delay = 350;
+    } else if (!deleting && characterIndex === typingPhrases[phraseIndex].length) {
+      deleting = true;
+      delay = 1500;
+    } else {
+      characterIndex += deleting ? -1 : 1;
+    }
+
+    window.setTimeout(typeNextCharacter, delay);
+  };
+
+  window.setTimeout(typeNextCharacter, 1800);
+}
+
 function showProjectMessage(message, retry = false) {
   projectList.replaceChildren();
   const state = document.createElement('div');
@@ -226,15 +256,50 @@ function validateField(field) {
   return !message;
 }
 fields.forEach((field) => field.addEventListener('input', () => validateField(field)));
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  document.querySelector('#form-success').textContent = '';
+  const formStatus = document.querySelector('#form-success');
+  const submitButton = form.querySelector('[type="submit"]');
+  formStatus.textContent = '';
+  formStatus.classList.remove('error');
   const isValid = fields.map(validateField).every(Boolean);
   if (!isValid) return;
   const [name, email, message] = fields.map((field) => field.value.trim());
-  const subject = encodeURIComponent(`포트폴리오 문의: ${name}`);
-  const body = encodeURIComponent(`${message}\n\n보내는 사람: ${name}\n회신 이메일: ${email}`);
-  window.location.href = `mailto:ojuhyeon121@gmail.com?subject=${subject}&body=${body}`;
-  document.querySelector('#form-success').textContent = '메일 앱에서 내용을 확인한 뒤 보내주세요.';
-  form.reset();
+  submitButton.disabled = true;
+  form.setAttribute('aria-busy', 'true');
+  formStatus.textContent = '메시지를 보내는 중입니다...';
+
+  try {
+    const payload = Object.fromEntries(new FormData(form).entries());
+    payload.name = name;
+    payload.email = email;
+    payload.message = message;
+    payload._subject = `포트폴리오 문의: ${name}`;
+    payload._replyto = email;
+
+    const response = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+      referrerPolicy: 'no-referrer'
+    });
+    const result = await response.json();
+    if (!response.ok || result.success === false || result.success === 'false') {
+      throw new Error(result.message || `Form service error: ${response.status}`);
+    }
+
+    formStatus.textContent = '메시지를 보냈습니다. 연락 주셔서 감사합니다!';
+    form.reset();
+    fields.forEach((field) => {
+      field.closest('.form-field').classList.remove('invalid');
+      field.setAttribute('aria-invalid', 'false');
+    });
+  } catch (error) {
+    console.error(error);
+    formStatus.textContent = '메시지를 보내지 못했습니다. 잠시 후 다시 시도하거나 이메일 주소로 직접 연락해주세요.';
+    formStatus.classList.add('error');
+  } finally {
+    submitButton.disabled = false;
+    form.removeAttribute('aria-busy');
+  }
 });
