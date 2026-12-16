@@ -208,66 +208,80 @@ function renderProjects() {
   const visibleRepos = STATE.activeLanguage === '전체'
     ? STATE.repositories
     : STATE.repositories.filter(({ language }) => language === STATE.activeLanguage);
+
   if (visibleRepos.length === 0) {
-    projectList.replaceChildren();
     const emptyMessage = document.createElement('p');
     emptyMessage.className = 'state-message';
     emptyMessage.textContent = '이 언어로 작성된 프로젝트가 없습니다.';
-    projectList.append(emptyMessage);
+    renderProjectCards([emptyMessage]);
     return;
   }
-  const cards = document.createDocumentFragment();
-  visibleRepos.forEach(({ name, description, homepage, language, stargazers_count }) => {
-    const validRepositoryName = /^[A-Za-z0-9._-]{1,100}$/.test(name);
-    const card = document.createElement('article');
-    card.className = 'project-card';
-    const top = document.createElement('div');
-    top.className = 'project-top';
-    const folder = document.createElement('span');
-    folder.className = 'folder-icon';
-    folder.setAttribute('aria-hidden', 'true');
-    folder.textContent = '▱';
-    const links = document.createElement('div');
-    links.className = 'project-links';
-    if (validRepositoryName) {
-      const repositoryLink = document.createElement('a');
-      repositoryLink.href = `https://github.com/${GITHUB_USERNAME}/${encodeURIComponent(name)}`;
-      repositoryLink.target = '_blank';
-      repositoryLink.rel = 'noopener noreferrer';
-      repositoryLink.setAttribute('aria-label', `${name} GitHub 저장소`);
-      repositoryLink.textContent = 'GitHub ↗';
-      links.append(repositoryLink);
-    }
-    const liveUrl = safeHttpsUrl(homepage);
-    if (liveUrl) {
-      const liveLink = document.createElement('a');
-      liveLink.href = liveUrl;
-      liveLink.target = '_blank';
-      liveLink.rel = 'noopener noreferrer';
-      liveLink.setAttribute('aria-label', `${name} 라이브 사이트`);
-      liveLink.textContent = 'Live ↗';
-      links.append(liveLink);
-    }
-    top.append(folder, links);
-    const title = document.createElement('h3');
-    title.textContent = typeof name === 'string' ? name : 'Untitled repository';
-    const summary = document.createElement('p');
-    summary.textContent = typeof description === 'string' && description.trim() ? description : '프로젝트 설명이 아직 등록되지 않았습니다.';
-    const tags = document.createElement('div');
-    tags.className = 'project-tags';
-    if (typeof language === 'string' && language.trim()) {
-      const languageTag = document.createElement('span');
-      languageTag.textContent = language;
-      tags.append(languageTag);
-    }
-    const starsTag = document.createElement('span');
-    const stars = Number(stargazers_count);
-    starsTag.textContent = `★ ${Number.isFinite(stars) && stars >= 0 ? stars : 0}`;
-    tags.append(starsTag);
-    card.append(top, title, summary, tags);
-    cards.append(card);
-  });
-  projectList.replaceChildren(cards);
+
+  // Data-to-DOM conversion (map) stays separate from the DOM update step.
+  const projectCards = visibleRepos.map(createProjectCard);
+  renderProjectCards(projectCards);
+}
+
+function createProjectCard({ name, description, homepage, language, stargazers_count }) {
+  const validRepositoryName = /^[A-Za-z0-9._-]{1,100}$/.test(name);
+  const card = document.createElement('article');
+  card.className = 'project-card';
+  const top = document.createElement('div');
+  top.className = 'project-top';
+  const folder = document.createElement('span');
+  folder.className = 'folder-icon';
+  folder.setAttribute('aria-hidden', 'true');
+  folder.textContent = '▱';
+  const links = document.createElement('div');
+  links.className = 'project-links';
+
+  if (validRepositoryName) {
+    const repositoryLink = document.createElement('a');
+    repositoryLink.href = `https://github.com/${GITHUB_USERNAME}/${encodeURIComponent(name)}`;
+    repositoryLink.target = '_blank';
+    repositoryLink.rel = 'noopener noreferrer';
+    repositoryLink.setAttribute('aria-label', `${name} GitHub 저장소`);
+    repositoryLink.textContent = 'GitHub ↗';
+    links.append(repositoryLink);
+  }
+
+  const liveUrl = safeHttpsUrl(homepage);
+  if (liveUrl) {
+    const liveLink = document.createElement('a');
+    liveLink.href = liveUrl;
+    liveLink.target = '_blank';
+    liveLink.rel = 'noopener noreferrer';
+    liveLink.setAttribute('aria-label', `${name} 라이브 사이트`);
+    liveLink.textContent = 'Live ↗';
+    links.append(liveLink);
+  }
+
+  top.append(folder, links);
+  const title = document.createElement('h3');
+  title.textContent = typeof name === 'string' ? name : 'Untitled repository';
+  const summary = document.createElement('p');
+  summary.textContent = typeof description === 'string' && description.trim()
+    ? description
+    : '프로젝트 설명이 아직 등록되지 않았습니다.';
+  const tags = document.createElement('div');
+  tags.className = 'project-tags';
+
+  if (typeof language === 'string' && language.trim()) {
+    const languageTag = document.createElement('span');
+    languageTag.textContent = language;
+    tags.append(languageTag);
+  }
+
+  const starsTag = document.createElement('span');
+  const stars = Number(stargazers_count);
+  starsTag.textContent = `★ ${Number.isFinite(stars) && stars >= 0 ? stars : 0}`;
+  tags.append(starsTag);
+  card.append(top, title, summary, tags);
+  return card;
+}
+
+function renderProjectCards(cards) {
+  projectList.replaceChildren(...cards);
 }
 
 loadProjects();
