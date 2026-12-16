@@ -218,6 +218,7 @@ function renderProjects() {
   }
 
   // Data-to-DOM conversion (map) stays separate from the DOM update step.
+  // The renderer only receives finished nodes, then updates the project list once.
   const projectCards = visibleRepos.map(createProjectCard);
   renderProjectCards(projectCards);
 }
